@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const progressBar = document.getElementById("progress-bar");
     const preloader = document.getElementById("preloader");
     const scrollTopBtn = document.getElementById("scrollTop");
-    const themeToggle = document.querySelector(".theme-toggle");
     const menuToggle = document.querySelector(".menu-toggle");
     const navbar = document.querySelector(".navbar");
     const header = document.querySelector("header");
@@ -24,26 +23,55 @@ document.addEventListener("DOMContentLoaded", () => {
     const skillBars = document.querySelectorAll(".progress-bar");
 
     const counters = document.querySelectorAll(".counter");
+    const typingText = document.getElementById("typing");
 
-    // ========================================
-    // TYPING ANIMATION
-    // ========================================
+    if (typingText && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const phrases = [
+            "Accounting Student",
+            "Microsoft Office Expert",
+            "Future Financial Analyst"
+        ];
+        let phraseIndex = 0;
+        let characterIndex = phrases[0].length;
+        let isDeleting = true;
 
-    if (
-        document.querySelector("#typing") &&
-        typeof Typed !== "undefined"
-    ) {
-        new Typed("#typing", {
-            strings: [
-                "Accounting Student",
-                "Microsoft Office Expert",
-                "Future Financial Analyst"
-            ],
-            typeSpeed: 80,
-            backSpeed: 50,
-            backDelay: 1500,
-            loop: true
-        });
+        function animateTyping() {
+            if (document.hidden) {
+                window.setTimeout(animateTyping, 500);
+                return;
+            }
+
+            const phrase = phrases[phraseIndex];
+
+            if (isDeleting) {
+                characterIndex -= 1;
+                typingText.textContent = phrase.slice(0, characterIndex);
+
+                if (characterIndex === 0) {
+                    isDeleting = false;
+                    phraseIndex = (phraseIndex + 1) % phrases.length;
+                    window.setTimeout(animateTyping, 300);
+                    return;
+                }
+
+                window.setTimeout(animateTyping, 45);
+                return;
+            }
+
+            const nextPhrase = phrases[phraseIndex];
+            characterIndex += 1;
+            typingText.textContent = nextPhrase.slice(0, characterIndex);
+
+            if (characterIndex === nextPhrase.length) {
+                isDeleting = true;
+                window.setTimeout(animateTyping, 1600);
+                return;
+            }
+
+            window.setTimeout(animateTyping, 80);
+        }
+
+        window.setTimeout(animateTyping, 1800);
     }
 
     // ========================================
@@ -83,13 +111,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         menuToggle.addEventListener("click", toggleMenu);
-
-        menuToggle.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                toggleMenu();
-            }
-        });
 
         // Close menu after clicking a navigation link
         navLinks.forEach(link => {
@@ -274,91 +295,9 @@ document.addEventListener("DOMContentLoaded", () => {
             skillsAnimated = true;
 
             skillBars.forEach(bar => {
-
-                if (bar.classList.contains("excel")) {
-                    bar.style.width = "95%";
-                }
-
-                if (bar.classList.contains("word")) {
-                    bar.style.width = "90%";
-                }
-
-                if (bar.classList.contains("ppt")) {
-                    bar.style.width = "90%";
-                }
-
-                if (bar.classList.contains("html")) {
-                    bar.style.width = "85%";
-                }
-
-                if (bar.classList.contains("css")) {
-                    bar.style.width = "80%";
-                }
-
-                if (bar.classList.contains("js")) {
-                    bar.style.width = "70%";
-                }
-
+                bar.style.width = `${bar.dataset.level}%`;
             });
         }
-    }
-
-    // ========================================
-    // CONTACT FORM VALIDATION
-    // ========================================
-
-    const contactForm = document.querySelector(".contact-form form");
-
-    if (contactForm) {
-
-        const nameField = contactForm.querySelector('input[type="text"]');
-        const emailField = contactForm.querySelector('input[type="email"]');
-        const messageField = contactForm.querySelector("textarea");
-
-        let successBox = contactForm.querySelector(".form-success");
-
-        if (!successBox) {
-            successBox = document.createElement("div");
-            successBox.className = "form-success";
-            successBox.textContent = "Thanks — your message has been noted. I'll reply soon.";
-            contactForm.appendChild(successBox);
-        }
-
-        contactForm.addEventListener("submit", (e) => {
-
-            e.preventDefault();
-            let valid = true;
-
-            [nameField, emailField, messageField].forEach(field => {
-                if (field) field.classList.remove("error");
-            });
-
-            if (!nameField || nameField.value.trim().length < 2) {
-                if (nameField) nameField.classList.add("error");
-                valid = false;
-            }
-
-            if (!emailField || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value)) {
-                if (emailField) emailField.classList.add("error");
-                valid = false;
-            }
-
-            if (!messageField || messageField.value.trim().length < 5) {
-                if (messageField) messageField.classList.add("error");
-                valid = false;
-            }
-
-            if (valid) {
-                contactForm.reset();
-                successBox.classList.add("show");
-                setTimeout(() => successBox.classList.remove("show"), 4000);
-            }
-        });
-
-        [nameField, emailField, messageField].forEach(field => {
-            if (!field) return;
-            field.addEventListener("input", () => field.classList.remove("error"));
-        });
     }
 
     // ========================================
