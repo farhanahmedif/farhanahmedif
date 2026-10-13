@@ -24,8 +24,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const counters = document.querySelectorAll(".counter");
     const typingText = document.getElementById("typing");
+    const contactForm = document.querySelector(".contact-form form");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (typingText && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (contactForm) {
+        contactForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(contactForm);
+            const subject = String(formData.get("subject") || "");
+            const body = [
+                `Name: ${formData.get("name")}`,
+                `Email: ${formData.get("email")}`,
+                "",
+                String(formData.get("message") || "")
+            ].join("\n");
+            window.location.href =
+                `mailto:farhan.vq@email.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        });
+    }
+
+    if (typingText && !prefersReducedMotion) {
         const phrases = [
             "Accounting Student",
             "Microsoft Office Expert",
@@ -249,6 +268,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const target =
                     Number(counter.dataset.target);
+
+                if (prefersReducedMotion) {
+                    counter.textContent = String(target);
+                    return;
+                }
 
                 let current = 0;
 
