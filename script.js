@@ -46,13 +46,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (typingText && !prefersReducedMotion) {
         const phrases = [
-            "Accounting Student",
-            "Microsoft Office Expert",
-            "Future Financial Analyst"
+            "Honours Accounting Student",
+            "Microsoft Excel Expert",
+            "Future Financial Analyst",
+            "Open to Internships"
         ];
         let phraseIndex = 0;
         let characterIndex = phrases[0].length;
         let isDeleting = true;
+        const roleBadge = typingText.closest(".hero-role");
 
         function animateTyping() {
             if (document.hidden) {
@@ -63,31 +65,37 @@ document.addEventListener("DOMContentLoaded", () => {
             const phrase = phrases[phraseIndex];
 
             if (isDeleting) {
+                if (roleBadge) roleBadge.classList.add("is-erasing");
                 characterIndex -= 1;
                 typingText.textContent = phrase.slice(0, characterIndex);
 
                 if (characterIndex === 0) {
                     isDeleting = false;
                     phraseIndex = (phraseIndex + 1) % phrases.length;
-                    window.setTimeout(animateTyping, 300);
+                    if (roleBadge) roleBadge.classList.remove("is-erasing");
+                    window.setTimeout(animateTyping, 240);
                     return;
                 }
 
-                window.setTimeout(animateTyping, 45);
+                window.setTimeout(animateTyping, 28);
                 return;
             }
 
             const nextPhrase = phrases[phraseIndex];
+            if (roleBadge) roleBadge.classList.add("is-typing");
             characterIndex += 1;
             typingText.textContent = nextPhrase.slice(0, characterIndex);
 
             if (characterIndex === nextPhrase.length) {
                 isDeleting = true;
-                window.setTimeout(animateTyping, 1600);
+                if (roleBadge) roleBadge.classList.remove("is-typing");
+                window.setTimeout(animateTyping, 2100);
                 return;
             }
 
-            window.setTimeout(animateTyping, 80);
+            const typedCharacter = nextPhrase[characterIndex - 1];
+            const typingDelay = typedCharacter === " " ? 105 : 54;
+            window.setTimeout(animateTyping, typingDelay);
         }
 
         window.setTimeout(animateTyping, 1800);
@@ -116,33 +124,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const menuIcon = menuToggle.querySelector("i");
 
-        const setMenuIcon = (isOpen) => {
-            if (!menuIcon) return;
-            menuIcon.classList.toggle("fa-bars", !isOpen);
-            menuIcon.classList.toggle("fa-xmark", isOpen);
-        };
-
-        const toggleMenu = () => {
-            const isOpen = navbar.classList.toggle("active");
+        const setMenuOpen = (isOpen) => {
+            navbar.classList.toggle("active", isOpen);
             menuToggle.classList.toggle("active", isOpen);
-            menuToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-            setMenuIcon(isOpen);
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+
+            if (menuIcon) {
+                menuIcon.classList.toggle("fa-bars", !isOpen);
+                menuIcon.classList.toggle("fa-xmark", isOpen);
+            }
         };
 
-        menuToggle.addEventListener("click", toggleMenu);
+        menuToggle.addEventListener("click", () => {
+            setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+        });
 
         // Close menu after clicking a navigation link
         navLinks.forEach(link => {
-
             link.addEventListener("click", () => {
-
-                navbar.classList.remove("active");
-                menuToggle.classList.remove("active");
-                menuToggle.setAttribute("aria-expanded", "false");
-                setMenuIcon(false);
-
+                setMenuOpen(false);
             });
+        });
 
+        document.addEventListener("click", event => {
+            if (!navbar.contains(event.target) && !menuToggle.contains(event.target)) {
+                setMenuOpen(false);
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+                setMenuOpen(false);
+                menuToggle.focus();
+            }
+        });
+
+        window.matchMedia("(min-width: 1001px)").addEventListener("change", event => {
+            if (event.matches) setMenuOpen(false);
         });
     }
 
@@ -208,35 +227,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function activeNav() {
 
-        let current = "";
+        const headerHeight = header?.getBoundingClientRect().height || 0;
+        const sectionScrollOffset = sections[0]
+            ? Number.parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0
+            : 0;
+        const activationLine = Math.max(
+            headerHeight + sectionScrollOffset,
+            window.innerHeight * 0.45
+        );
+        let current = sections[0]?.id || "";
 
         sections.forEach(section => {
-
-            const sectionTop =
-                section.offsetTop - 150;
-
-            const sectionHeight =
-                section.offsetHeight;
-
-            if (
-                window.scrollY >= sectionTop &&
-                window.scrollY < sectionTop + sectionHeight
-            ) {
+            if (section.getBoundingClientRect().top <= activationLine) {
                 current = section.id;
             }
-
         });
 
         navLinks.forEach(link => {
-
-            link.classList.remove("active");
-
-            if (
-                link.getAttribute("href") === "#" + current
-            ) {
-                link.classList.add("active");
-            }
-
+            const isCurrent = link.hash === `#${current}`;
+            link.classList.toggle("active", isCurrent);
+            if (isCurrent) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
         });
     }
 
