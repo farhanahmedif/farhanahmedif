@@ -24,61 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const counters = document.querySelectorAll(".counter");
     const typingText = document.getElementById("typing");
-    const contactForm = document.querySelector(".contact-form form");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (contactForm) {
-        contactForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-
-            const submitBtn = contactForm.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn ? submitBtn.textContent : "";
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = "Sending...";
-            }
-
-            const formData = new FormData(contactForm);
-            const payload = {
-                name: String(formData.get("name") || ""),
-                email: String(formData.get("email") || ""),
-                subject: String(formData.get("subject") || "Portfolio Contact"),
-                message: String(formData.get("message") || "")
-            };
-
-            try {
-                const response = await fetch("https://formsubmit.co/ajax/farhan.vq@gmail.com", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Accept: "application/json"
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) {
-                    throw new Error("Failed to send message");
-                }
-
-                contactForm.reset();
-                if (submitBtn) {
-                    submitBtn.textContent = "Message Sent!";
-                    window.setTimeout(() => {
-                        submitBtn.textContent = originalBtnText;
-                        submitBtn.disabled = false;
-                    }, 3000);
-                }
-            } catch (error) {
-                if (submitBtn) {
-                    submitBtn.textContent = "Failed. Try again";
-                    window.setTimeout(() => {
-                        submitBtn.textContent = originalBtnText;
-                        submitBtn.disabled = false;
-                    }, 3000);
-                }
-            }
-        });
-    }
 
     if (typingText && !prefersReducedMotion) {
         const phrases = [
