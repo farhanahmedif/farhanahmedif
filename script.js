@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 String(formData.get("message") || "")
             ].join("\n");
             window.location.href =
-                `mailto:farhan.vq@email.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                `mailto:farhan.vq@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         });
     }
 

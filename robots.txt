@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://farhanahmedif.netlify.app/sitemap.xml
+Sitemap: https://farhanahmedif.vercel.app/sitemap.xml
