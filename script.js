@@ -340,4 +340,101 @@ document.addEventListener("DOMContentLoaded", () => {
 
     handleScroll();
 
+    // ========================================
+    // CONTACT FORM SUCCESS MESSAGE
+    // ========================================
+
+    const contactForm = document.querySelector('form[action*="formsubmit.co"]');
+
+    if (contactForm) {
+
+        contactForm.addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const btn = contactForm.querySelector("button[type=\"submit\"]");
+            const originalBtnHTML = btn.innerHTML;
+
+            // Loading state
+            btn.innerHTML = "Sending...";
+            btn.disabled = true;
+            btn.style.opacity = "0.7";
+
+            try {
+
+                const formData = new FormData(contactForm);
+
+                const response = await fetch("https://formsubmit.co/farhan.vq@gmail.com", {
+                    method: "POST",
+                    body: formData,
+                    headers: {
+                        Accept: "application/json"
+                    }
+                });
+
+                if (response.ok) {
+
+                    // Success
+                    contactForm.reset();
+                    btn.innerHTML = "Message Sent!";
+                    btn.style.background = "#25D366";
+                    btn.style.color = "white";
+
+                    const successMsg = document.createElement("p");
+                    successMsg.style.color = "#25D366";
+                    successMsg.style.marginTop = "12px";
+                    successMsg.style.fontWeight = "600";
+                    successMsg.style.display = "flex";
+                    successMsg.style.alignItems = "center";
+                    successMsg.style.gap = "8px";
+                    successMsg.innerHTML = '<i class="fa-solid fa-check-circle"></i> Your message has been sent successfully!';
+                    contactForm.appendChild(successMsg);
+
+                    setTimeout(() => {
+                        btn.innerHTML = originalBtnHTML;
+                        btn.style.background = "";
+                        btn.style.color = "";
+                        btn.disabled = false;
+                        btn.style.opacity = "1";
+                        successMsg.remove();
+                    }, 5000);
+
+                } else {
+
+                    throw new Error("Submission failed");
+
+                }
+
+            } catch (error) {
+
+                // Error
+                btn.innerHTML = "Failed to Send";
+                btn.style.background = "#ef4444";
+                btn.style.color = "white";
+
+                const errorMsg = document.createElement("p");
+                errorMsg.style.color = "#ef4444";
+                errorMsg.style.marginTop = "12px";
+                errorMsg.style.fontWeight = "600";
+                errorMsg.style.display = "flex";
+                errorMsg.style.alignItems = "center";
+                errorMsg.style.gap = "8px";
+                errorMsg.innerHTML = '<i class="fa-solid fa-exclamation-circle"></i> Failed to send message. Please try again.';
+                contactForm.appendChild(errorMsg);
+
+                setTimeout(() => {
+                    btn.innerHTML = originalBtnHTML;
+                    btn.style.background = "";
+                    btn.style.color = "";
+                    btn.disabled = false;
+                    btn.style.opacity = "1";
+                    errorMsg.remove();
+                }, 5000);
+
+            }
+
+        });
+
+    }
+
 });
